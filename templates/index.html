@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Shark Tank</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+   <div id="introScreen" class="intro-screen" onclick="enterPitchPage()">
+    <div class="intro-content">
+      <div class="intro-kicker">3-SHARK INVESTMENT PANEL</div>
+      <h1 class="intro-title">AI SHARK TANK</h1>
+      <p class="intro-sub">Finance · Marketing · Technology — Real-World Audits &amp; Live Table</p>
+      <div class="intro-pills" aria-hidden="true">
+        <span class="pill-fin">Finance Shark</span>
+        <span class="pill-mkt">Marketing Shark</span>
+        <span class="pill-tech">Technology Shark</span>
+      </div>
+      <button type="button" class="intro-cta" onclick="event.stopPropagation(); enterPitchPage();">
+        Enter Pitch Page →
+      </button>
+    </div>
+  </div>
+
+  <div id="appShell" class="app-shell">
+    <div class="browser-frame">
+      <div class="window-bar">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <div class="window-title">AI SHARK TANK — Live Panel</div>
+        <nav class="page-tabs">
+          <button type="button" class="tab-btn active" data-page="1" onclick="goToPage(1)">Page 1: Pitch &amp; Score</button>
+          <button type="button" class="tab-btn" data-page="2" onclick="goToPage(2)">Page 2: Verdict &amp; Kit</button>
+          <button type="button" class="tab-btn" data-page="3" onclick="goToPage(3)">Page 3: Live Shark Tank Table</button>
+        </nav>
+      </div>
+
+      <header class="topbar">
+        <div class="brand-meta">
+          <h1>AI SHARK TANK</h1>
+          <span id="sessionBadge" class="session-pill">Session: Ready</span>
+        </div>
+        <div class="topbar-actions">
+          <span class="live-pill"><i class="dot-live"></i> LIVE DISCUSSION</span>
+          <span id="timerPill" class="rec-pill">Recording 00:00</span>
+          <button id="pdfBtn" type="button" class="ghost-btn" onclick="downloadMergedPdf()" disabled>Export Merged PDF</button>
+        </div>
+      </header>
+
+      <div class="main-wrap">
+        <aside class="sidebar">
+          <input id="searchHistory" type="text" placeholder="Search pitches..." oninput="loadHistory()" />
+          <ul id="historyList" class="history-list"></ul>
+        </aside>
+
+        <main class="workspace">
+          <!-- PAGE 1 -->
+           <!-- PAGE 1 -->
+          <section id="page-1" class="page-view">
+            <div class="panel hero-pitch-card">
+              <div class="hero-eyebrow">EXECUTIVE PITCH ARENA · 3 SHARKS PANEL</div>
+              <h2>Apna Business Idea Pitch Karein</h2>
+              <p class="hero-sub">
+                Finance, Marketing aur Technology Sharks se instant score, risk audit, real-world steps aur merged PDF report paiye.
+              </p>
+
+              <textarea
+                id="idea"
+                placeholder="Apna business idea yahan likhein... (e.g., Local pharmacies ke liye expiry & reorder alert tool)"
+              ></textarea>
+
+              <div class="preset-row">
+                <span class="preset-label">Quick Samples:</span>
+                <button type="button" class="chip-btn" onclick="fillSampleIdea('MediStock Pulse: Local medical stores aur pharma distributors ke liye WhatsApp/web expiry & reorder alert SaaS, ₹999/month per store.')">
+                  MediStock Pulse
+                </button>
+                <button type="button" class="chip-btn" onclick="fillSampleIdea('CampusNotes AI: College students ke liye lecture notes, PYQs aur viva prep micro-SaaS with freemium + ₹199/semester pass.')">
+                  CampusNotes AI
+                </button>
+                <button type="button" class="chip-btn" onclick="fillSampleIdea('KiranaCredit Ledger: Tier-2/3 kirana shops ke liye UPI + khata reminder & GST-ready invoice app.')">
+                  KiranaCredit Ledger
+                </button>
+              </div>
+
+              <div class="actions-row">
+                <button id="analyzeBtn" type="button" class="primary-glow" onclick="submitIdea()">
+                  ⚡ Search &amp; Send to 3 Sharks
+                </button>
+                <button type="button" class="ghost-btn" onclick="toggleVoicePitch()">🎙️ Voice Pitch</button>
+                <button type="button" class="ghost-btn" onclick="goToPage(3)">Open Live Table →</button>
+              </div>
+              <div id="status" class="status"></div>
+            </div>
+
+            <section id="routingPanel" class="panel hidden">
+              <strong id="routingText">Routing idea to 3 Sharks...</strong>
+              <div class="routing-sharks">
+                <div id="route-finance" class="route-card"><span>Finance Shark</span><small class="route-state">Queue</small></div>
+                <div id="route-marketing" class="route-card"><span>Marketing Shark</span><small class="route-state">Queue</small></div>
+                <div id="route-technology" class="route-card"><span>Technology Shark</span><small class="route-state">Queue</small></div>
+              </div>
+            </section>
+
+            <section id="verdictPanel" class="panel verdict-hero hidden">
+              <div class="verdict-top">
+                <div class="score-ring">
+                  <div id="overallScore" class="score-big">--/100</div>
+                  <div id="verdictLabel" class="badge"></div>
+                </div>
+                <p id="recommendation" class="rec-text"></p>
+              </div>
+              <div class="chart-wrap"><canvas id="scoreChart"></canvas></div>
+            </section>
+
+            <section id="reviewSummaryGrid" class="sharks-grid"></section>
+
+            <div class="actions-row page1-footer-cta">
+              <button type="button" class="ghost-btn" onclick="goToPage(2)">Next: Page 2 Breakdown &amp; Kit →</button>
+              <button type="button" class="primary-glow" onclick="goToPage(3)">Next: Page 3 Live Shark Tank Table →</button>
+            </div>
+          </section>
+
+          <!-- PAGE 2 -->
+          <section id="page-2" class="page-view hidden">
+            <section id="sharksGrid" class="sharks-grid"></section>
+
+            <section id="launchKitPanel" class="panel hidden">
+              <h2>Actionable Launch Kit</h2>
+              <div id="launchKitBox"></div>
+            </section>
+
+            <section class="panel">
+              <h2>Compare 2 Ideas</h2>
+              <textarea id="ideaA" placeholder="Idea A likhein..."></textarea>
+              <textarea id="ideaB" placeholder="Idea B likhein..."></textarea>
+              <button type="button" onclick="compareTwoIdeas()">Compare Ideas</button>
+              <div id="compareResult" class="status"></div>
+            </section>
+          </section>
+
+          <!-- PAGE 3: LIVE SHARK TANK TABLE (MATCHING IMAGE) -->
+          <section id="page-3" class="page-view hidden">
+            <section class="panel stage-box">
+              <div class="stage-ribbon">LIVE SHARK PANEL</div>
+              <div id="roomStatus" class="stage-status">Teeno Sharks table par ready hain.</div>
+
+              <div class="panel-scene">
+                <div class="seats-grid">
+                  <div class="character-card">
+  <div class="exec-avatar finance-avatar" aria-hidden="true">FS</div>
+  <div class="nameplate finance-plate">FINANCE SHARK</div>
+  <div class="role-sub">Margins · CAC · Runway</div>
+</div>
+
+<div class="character-card">
+  <div class="exec-avatar marketing-avatar" aria-hidden="true">MS</div>
+  <div class="nameplate marketing-plate">MARKETING SHARK</div>
+  <div class="role-sub">GTM · Brand · Retention</div>
+</div>
+
+<div class="character-card">
+  <div class="exec-avatar tech-avatar" aria-hidden="true">TS</div>
+  <div class="nameplate tech-plate">TECHNOLOGY SHARK</div>
+  <div class="role-sub">MVP · Scale · Moat</div>
+</div>
+
+
+                <!-- CURVED NEON DESK
+                <div class="curved-desk">
+                  <div class="desk-glow"></div>
+                </div> -->
+
+                <!-- FOUNDER / CLIENT QUESTION BUBBLE -->
+                <div class="founder-callout">
+                  <span class="founder-tag">FOUNDER / CLIENT</span>
+                  <div id="bubble-founder" class="founder-q-bubble">
+                    Question: Apna sawaal likhein — teeno Sharks ek saath jawab denge.
+                  </div>
+                </div>
+              </div>
+
+              <!-- UNIFIED PANEL INPUT BAR -->
+              <div class="panel-composer">
+                <input
+                  id="allSharksQuestion"
+                  type="text"
+                  placeholder="Type your follow-up question for the panel here..."
+                  onkeydown="if(event.key==='Enter') sendPanelQuestion()"
+                />
+                <button type="button" class="ghost-btn" onclick="toggleVoicePitch()">Voice</button>
+                <button id="askAllBtn" type="button" class="primary-glow" onclick="sendPanelQuestion()">⚡ Ask All 3 Sharks</button>
+                <select id="targetSharkSelect" class="target-select" aria-label="Target Shark">
+                  <option value="all">All 3 Sharks</option>
+                  <option value="finance">Finance Shark</option>
+                  <option value="marketing">Marketing Shark</option>
+                  <option value="technology">Technology Shark</option>
+                </select>
+              </div>
+            </section>
+
+            <!-- 3 COLOR-CODED Q&A LOG COLUMNS -->
+            <section class="logs-grid">
+              <div class="log-col finance-col">
+                <div class="log-header">💰 FINANCE SHARK (GREEN)</div>
+                <div id="chat-finance" class="log-body"></div>
+              </div>
+              <div class="log-col marketing-col">
+                <div class="log-header">📣 MARKETING SHARK (AMBER)</div>
+                <div id="chat-marketing" class="log-body"></div>
+              </div>
+              <div class="log-col tech-col">
+                <div class="log-header">💻 TECHNOLOGY SHARK (BLUE)</div>
+                <div id="chat-technology" class="log-body"></div>
+              </div>
+            </section>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
